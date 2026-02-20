@@ -1,7 +1,7 @@
 {
   "item": [
     {
-      "id": "806d5528-2462-4192-bc68-a06927e8a3e4",
+      "id": "6177443a-de9d-4fa6-99cc-2e6812878a22",
       "name": "Search Restaurants",
       "request": {
         "name": "Search Restaurants",
@@ -37,7 +37,7 @@
       },
       "response": [
         {
-          "id": "29d034d9-32b1-4913-aa2b-0f3104c5c742",
+          "id": "a0c4f08d-295f-4109-a835-c2bd6b98bfa2",
           "name": "Successful operation",
           "originalRequest": {
             "url": {
@@ -72,12 +72,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"success\": true,\n  \"statusCode\": 4510,\n  \"message\": \"string\",\n  \"data\": {},\n  \"properties\": {}\n}",
+          "body": "{\n  \"success\": true,\n  \"statusCode\": 7648,\n  \"message\": \"string\",\n  \"data\": {},\n  \"properties\": {}\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "3ebbb250-c630-468f-ab15-0cc9d10d7d0d",
+          "id": "7cd8c47d-de5e-4967-9257-929bb4a11c16",
           "name": "Bad request",
           "originalRequest": {
             "url": {
@@ -112,7 +112,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"success\": true,\n  \"statusCode\": 8854,\n  \"message\": \"string\",\n  \"errors\": {},\n  \"timestamp\": \"1969-09-24T02:45:02.248Z\",\n  \"path\": \"string\"\n}",
+          "body": "{\n  \"success\": false,\n  \"statusCode\": 6789,\n  \"message\": \"string\",\n  \"errors\": {},\n  \"timestamp\": \"1970-10-04T13:56:50.660Z\",\n  \"path\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -132,7 +132,7 @@
     }
   ],
   "info": {
-    "_postman_id": "1dfbce8c-6b0a-49fe-9f9b-ff323cf29396",
+    "_postman_id": "c5a7a62f-2f00-448f-a08c-4f1e37949f18",
     "name": "Restaurant Search API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {
