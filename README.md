@@ -35,6 +35,12 @@ docker compose up -d
 ```
 หลังจากคำสั่งนี้เสร็จสิ้น Database จะรันขึ้นมาอยู่ที่ Port `5433` (ตรวจสอบได้ด้วย `docker ps`)
 
+**📌 เครื่องมือจัดการ Database (pgAdmin)**
+โปรเจกต์นี้มาพร้อมกับ pgAdmin สำหรับดูข้อมูลแบบ GUI:
+- URL: `http://localhost:5050`
+- Email: `admin@admin.com`
+- Password: `admin123`
+
 ---
 
 ### 3. ตั้งค่าและรัน Backend
@@ -60,8 +66,11 @@ bun prisma/seed.ts
 # 3.5) สตาร์ท Backend ด้วยโหมด Development (รันที่ port 4000)
 bun run start:dev
 ```
-เมื่อรันสำเร็จ จะปรากฏข้อความว่า Nest application กำลังทำงาน
-👉 ทดสอบเชื่อมต่อ API เบื้องต้นดูได้ทีเอกสาร [API_COLLECTION.md](./API_COLLECTION.md)
+เมื่อรันสำเร็จ จะปรากฏข้อความว่า Nest application กำลังทำงานที่ `http://localhost:4000`
+
+**📚 การทดสอบ API (Postman / cURL)**
+โปรเจกต์นี้ได้เตรียมคู่มือ API และตัวอย่างการยิง Request ไว้ให้คุณแล้ว
+👉 ดูวิธีการส่ง API อย่างละเอียด หรือวิธีนำไปใช้ใน Postman ได้ที่: [API_COLLECTION.md](./API_COLLECTION.md)
 
 ---
 
