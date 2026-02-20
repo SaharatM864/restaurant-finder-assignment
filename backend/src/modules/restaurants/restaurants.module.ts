@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { RestaurantsController } from './restaurants.controller';
 import { RestaurantsService } from './restaurants.service';
+import { PrismaService } from '../../common/prisma/prisma.service';
 
 @Module({
   controllers: [RestaurantsController],
-  providers: [RestaurantsService],
+  providers: [RestaurantsService, PrismaService],
 })
 export class RestaurantsModule {}
