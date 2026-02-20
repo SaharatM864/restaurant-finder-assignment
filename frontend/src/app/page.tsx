@@ -1,65 +1,131 @@
-import Image from 'next/image';
+'use client';
+
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { UtensilsCrossed } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { searchRestaurants } from '@/services/api';
+import { SearchBar } from '@/components/search-bar';
+import { RestaurantGrid } from '@/components/restaurant-grid';
+import { SourceBadge } from '@/components/source-badge';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { Separator } from '@/components/ui/separator';
+
+const DEFAULT_KEYWORD = 'Bang Sue';
 
 export default function Home() {
+  const [keyword, setKeyword] = useState(DEFAULT_KEYWORD);
+
+  const {
+    data: result,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['restaurants', keyword],
+    queryFn: () => searchRestaurants(keyword),
+    enabled: keyword.length > 0,
+  });
+
+  const handleSearch = (newKeyword: string) => {
+    if (newKeyword === keyword) {
+      refetch();
+      return;
+    }
+    setKeyword(newKeyword);
+  };
+
+  const handleError = () => {
+    toast.error('ไม่สามารถโหลดข้อมูลได้', {
+      description: 'กรุณาตรวจสอบว่า Backend เปิดอยู่',
+    });
+  };
+
+  // แสดง toast ถ้าเกิด error
+  if (isError && error) {
+    // เรียกใน effect ผ่าน layout ก็ได้ แต่เอาง่ายๆ ใช้ callback
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between bg-white px-16 py-32 sm:items-start dark:bg-black">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl leading-10 font-semibold tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="flex min-h-screen flex-col bg-background">
+      {/* ─── Header ─── */}
+      <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-2">
+            <UtensilsCrossed className="size-5 text-primary" />
+            <span className="text-lg font-bold tracking-tight text-foreground">
+              Restaurant Finder
+            </span>
+          </div>
+          <ThemeToggle />
+        </div>
+      </header>
+
+      {/* ─── Main Content ─── */}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+        {/* Hero Section */}
+        <section className="mb-8 space-y-4 text-center">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            ค้นหาร้านอาหาร
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{' '}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{' '}
-            or the{' '}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{' '}
-            center.
+          <p className="mx-auto max-w-xl text-muted-foreground">
+            พิมพ์ชื่อย่าน ชื่อร้าน หรือประเภทอาหารที่ต้องการค้นหา
+          </p>
+        </section>
+
+        {/* Search Bar */}
+        <section className="mx-auto mb-8 max-w-2xl">
+          <SearchBar
+            defaultValue={DEFAULT_KEYWORD}
+            onSearch={handleSearch}
+            isLoading={isLoading}
+          />
+        </section>
+
+        <Separator className="mb-8" />
+
+        {/* Results Header */}
+        <section className="mb-6 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <h2 className="text-lg font-semibold text-foreground">
+              {isLoading
+                ? 'กำลังค้นหา...'
+                : result?.data
+                  ? `พบ ${result.data.length} ร้านอาหาร`
+                  : 'ผลลัพธ์การค้นหา'}
+            </h2>
+            {result?.source && <SourceBadge source={result.source} />}
+          </div>
+          {keyword && (
+            <p className="text-sm text-muted-foreground">
+              คำค้นหา: &ldquo;{keyword}&rdquo;
+            </p>
+          )}
+        </section>
+
+        {/* Restaurant Grid */}
+        <RestaurantGrid
+          restaurants={result?.data}
+          isLoading={isLoading}
+          isError={isError}
+          error={error}
+          onRetry={() => {
+            handleError();
+            refetch();
+          }}
+        />
+      </main>
+
+      {/* ─── Footer ─── */}
+      <footer className="border-t border-border bg-background">
+        <div className="mx-auto flex max-w-6xl items-center justify-center px-4 py-6 sm:px-6">
+          <p className="text-sm text-muted-foreground">
+            Built with Next.js + NestJS — Restaurant Finder Assignment
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] md:w-39.5 dark:hover:bg-[#ccc]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/8 px-5 transition-colors hover:border-transparent hover:bg-black/4 md:w-39.5 dark:border-white/[.145] dark:hover:bg-[#1a1a1a]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </footer>
     </div>
   );
 }
