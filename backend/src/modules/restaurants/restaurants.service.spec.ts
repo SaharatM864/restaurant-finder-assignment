@@ -9,6 +9,7 @@ describe('RestaurantsService', () => {
     searchCache: {
       findUnique: jest.fn(),
       upsert: jest.fn(),
+      deleteMany: jest.fn(),
     },
     restaurant: {
       findMany: jest.fn(),
@@ -139,15 +140,72 @@ describe('RestaurantsService', () => {
     );
   });
 
-  it('should propagate error if cache upsert fails', async () => {
+  it('should NOT propagate error if cache upsert fails (graceful degradation)', async () => {
     mockPrismaService.searchCache.findUnique.mockResolvedValue(null);
-    mockPrismaService.restaurant.findMany.mockResolvedValue([]);
+    mockPrismaService.restaurant.findMany.mockResolvedValue([
+      { id: 6, name: 'Cached Fail Restaurant' },
+    ]);
     mockPrismaService.searchCache.upsert.mockRejectedValue(
       new Error('Cache write error'),
     );
 
-    await expect(service.searchRestaurants('fail-cache')).rejects.toThrow(
-      'Cache write error',
+    // ต้องไม่ throw error — ข้อมูลจาก DB ได้มาแล้ว ส่งกลับได้ปกติ
+    const result = await service.searchRestaurants('fail-cache');
+
+    expect(result.source).toBe('DATABASE');
+    expect(result.data).toEqual([{ id: 6, name: 'Cached Fail Restaurant' }]);
+  });
+
+  it('should cache empty results to prevent cache stampede', async () => {
+    mockPrismaService.searchCache.findUnique.mockResolvedValue(null);
+    mockPrismaService.restaurant.findMany.mockResolvedValue([]);
+
+    const result = await service.searchRestaurants('nonexistent-keyword');
+
+    expect(result.source).toBe('DATABASE');
+    expect(result.data).toEqual([]);
+    // ผลลัพธ์ว่างก็ต้อง cache เพื่อป้องกัน cache stampede
+    expect(mockPrismaService.searchCache.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        create: expect.objectContaining({
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+          results: expect.any(Array),
+        }),
+      }),
     );
+  });
+
+  describe('cleanExpiredCache', () => {
+    it('should call deleteMany with expired filter', async () => {
+      mockPrismaService.searchCache.deleteMany.mockResolvedValue({ count: 3 });
+
+      const before = new Date();
+      const count = await service.cleanExpiredCache();
+
+      expect(count).toBe(3);
+      expect(mockPrismaService.searchCache.deleteMany).toHaveBeenCalledWith({
+        where: {
+          expiresAt: {
+            lt: expect.any(Date) as Date,
+          },
+        },
+      });
+
+      // ตรวจสอบว่าวันที่ที่ส่งไปใกล้เคียงกับ "ตอนนี้"
+      /* eslint-disable @typescript-eslint/no-unsafe-member-access */
+      const calledDate = mockPrismaService.searchCache.deleteMany.mock
+        .calls[0][0].where.expiresAt.lt as Date;
+      /* eslint-enable @typescript-eslint/no-unsafe-member-access */
+      const diffMs = Math.abs(calledDate.getTime() - before.getTime());
+      expect(diffMs).toBeLessThan(1000); // ไม่ต่างกันเกิน 1 วินาที
+    });
+
+    it('should return 0 when no expired cache exists', async () => {
+      mockPrismaService.searchCache.deleteMany.mockResolvedValue({ count: 0 });
+
+      const count = await service.cleanExpiredCache();
+      expect(count).toBe(0);
+    });
   });
 });

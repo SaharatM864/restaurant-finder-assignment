@@ -17,7 +17,7 @@ http://localhost:4000
 
 ### HTTP Request
 - **Method:** `GET`
-- **Endpoint:** `/restaurants`
+- **Endpoint:** `/api/restaurants`
 - **Query Parameters:**
   - `keyword` (string, required): คำที่ใช้ค้นหา เช่น `Bang Sue`, `noodle`, `seafood`
 
@@ -25,17 +25,19 @@ http://localhost:4000
 
 **ค้นหาคำว่า "Bang Sue"**
 ```bash
-curl --location --request GET 'http://localhost:4000/restaurants?keyword=Bang%20Sue'
+curl --location --request GET 'http://localhost:4000/api/restaurants?keyword=Bang%20Sue'
 ```
 
 **ค้นหาคำว่า "noodle"**
 ```bash
-curl --location --request GET 'http://localhost:4000/restaurants?keyword=noodle'
+curl --location --request GET 'http://localhost:4000/api/restaurants?keyword=noodle'
 ```
 
 ### 📩 ตัวอย่างข้อมูลตอบกลับ (Success Response - 200 OK)
 
-ข้อมูลถูกจัดส่งในรูปแบบ ApiResponse มาตรฐาน โดยระบุ `source` ว่านำข้อมูลมาจาก Database หรือ Cache 
+ข้อมูลอยู่ในรูปแบบ ApiResponse มาตรฐาน ทุก response จะระบุ `source` ว่าดึงข้อมูลมาจาก Database โดยตรง หรือจาก Cache:
+- `"DATABASE"` — ค้นหาจากตาราง Restaurant แล้วบันทึกลง Cache ไว้ (ครั้งแรกที่ค้นหาคำนี้ หรือ Cache หมดอายุแล้ว)
+- `"CACHE"` — ดึงจาก Cache โดยไม่ query Database ซ้ำ (ค้นหาคำเดิมภายใน 1 ชั่วโมง)
 
 ```json
 {
@@ -73,7 +75,7 @@ curl --location --request GET 'http://localhost:4000/restaurants?keyword=noodle'
     "message": "Keyword query parameter is required",
     "errors": null,
     "timestamp": "2024-05-18T12:00:00.000Z",
-    "path": "/restaurants"
+    "path": "/api/restaurants"
 }
 ```
 

@@ -1,7 +1,7 @@
 {
   "item": [
     {
-      "id": "b9808eda-54ea-45fa-96d3-86519d385281",
+      "id": "7e8aa976-c9a7-4095-a90a-becfc0472dad",
       "name": "Search Restaurants",
       "request": {
         "name": "Search Restaurants",
@@ -37,7 +37,7 @@
       },
       "response": [
         {
-          "id": "dfe77db7-bf70-4237-88ac-d9f1373f7bd5",
+          "id": "6fd15be1-6cbf-490c-8e30-6fe276d0867c",
           "name": "Successful operation",
           "originalRequest": {
             "url": {
@@ -72,12 +72,12 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"success\": false,\n  \"statusCode\": 1878,\n  \"message\": \"string\",\n  \"data\": {},\n  \"properties\": {}\n}",
+          "body": "{\n  \"success\": false,\n  \"statusCode\": 5461,\n  \"message\": \"string\",\n  \"data\": {\n    \"source\": \"CACHE\",\n    \"data\": [\n      {\n        \"id\": \"85a5ddf6-79df-0a7e-1c63-2969a4e61344\",\n        \"name\": \"string\",\n        \"description\": \"string\",\n        \"address\": \"string\",\n        \"imageUrl\": \"string\",\n        \"rating\": 4043.4908148043646,\n        \"lat\": 2953.9120350206717,\n        \"lng\": 9883.825707067717,\n        \"createdAt\": \"1946-03-19T14:23:09.077Z\",\n        \"updatedAt\": \"1986-09-10T10:48:54.010Z\"\n      },\n      {\n        \"id\": \"c5e7c4a2-5e22-031a-43d5-ecd3997a6c7e\",\n        \"name\": \"string\",\n        \"description\": \"string\",\n        \"address\": \"string\",\n        \"imageUrl\": \"string\",\n        \"rating\": 5575.442362065662,\n        \"lat\": 4750.715725938397,\n        \"lng\": 8837.484014423584,\n        \"createdAt\": \"1996-11-25T22:36:31.308Z\",\n        \"updatedAt\": \"1995-03-23T01:29:45.624Z\"\n      }\n    ]\n  }\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         },
         {
-          "id": "cebdb9ee-cf12-4d1f-9f0f-00d970d4c8bf",
+          "id": "b738e1fc-c264-482f-ae66-cbcf0f81748e",
           "name": "Bad request",
           "originalRequest": {
             "url": {
@@ -112,7 +112,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"success\": false,\n  \"statusCode\": 1324,\n  \"message\": \"string\",\n  \"errors\": {},\n  \"timestamp\": \"1958-03-09T17:49:57.268Z\",\n  \"path\": \"string\"\n}",
+          "body": "{\n  \"success\": false,\n  \"statusCode\": 7162,\n  \"message\": \"string\",\n  \"errors\": {},\n  \"timestamp\": \"2015-01-27T09:47:43.707Z\",\n  \"path\": \"string\"\n}",
           "cookie": [],
           "_postman_previewlanguage": "json"
         }
@@ -132,7 +132,7 @@
     }
   ],
   "info": {
-    "_postman_id": "e89f2c18-e99d-40f5-813d-9a399251af4b",
+    "_postman_id": "e5bed3a0-8d42-4b63-b07d-f6cf8a454d3c",
     "name": "Restaurant Search API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {
