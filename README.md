@@ -45,7 +45,7 @@ docker compose up -d
 cd backend
 
 # 3.1) คัดลอก Environment Variable (ใช้ค่าเริ่มต้นทั้งหมดในนั้น)
-cp .env.example .env
+cp .env.example .env  # (หากใช้ Windows CMD ให้ใช้ copy .env.example .env)
 
 # 3.2) ติดตั้ง Dependencies
 bun install
@@ -54,8 +54,8 @@ bun install
 bunx prisma generate
 
 # 3.4) ตั้งค่า Schema ของ Database ใหม่และ Seed ข้อมูลตัวอย่าง
-bunx prisma migrate dev
-bunx prisma db seed
+bunx prisma migrate dev --name init
+bun prisma/seed.ts
 
 # 3.5) สตาร์ท Backend ด้วยโหมด Development (รันที่ port 4000)
 bun run start:dev
@@ -73,7 +73,7 @@ bun run start:dev
 cd frontend
 
 # 4.1) คัดลอก Environment Variable (เชื่อมไปที่ backend port 4000)
-cp .env.example .env
+cp .env.example .env  # (หากใช้ Windows CMD ให้ใช้ copy .env.example .env)
 
 # 4.2) ติดตั้ง Dependencies
 bun install
