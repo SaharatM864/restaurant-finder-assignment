@@ -36,10 +36,11 @@ docker compose up -d
 หลังจากคำสั่งทำงานเสร็จสิ้น Database จะรันอยู่ที่ Port `5433` (ตรวจสอบด้วย `docker ps`)
 
 **📌 เครื่องมือจัดการ Database (pgAdmin)**
-โปรเจกต์นี้รวม pgAdmin สำหรับจัดการฐานข้อมูลผ่าน GUI:
+โปรเจกต์นี้รวม pgAdmin ที่ตั้งค่าให้เชื่อมต่อกับฐานข้อมูลอัตโนมัติ:
 - URL: `http://localhost:5050`
-- Email: `admin@admin.com`
-- Password: `admin123`
+- Email ล็อกอิน: `admin@admin.com`
+- Password ล็อกอิน: `admin123`
+- *💡 หมายเหตุ: เมื่อล็อกอินเข้าสู่ระบบแล้ว ด้านซ้ายมือจะมีเซิร์ฟเวอร์ `Restaurant DB (Auto-Connected)` เตรียมไว้ให้ คุณสามารถดับเบิลคลิกและกรอกรหัสผ่าน `postgres` (หรือรหัส DB ที่ตั้งไว้) เพื่อดูข้อมูลได้ทันที*
 
 ---
 
