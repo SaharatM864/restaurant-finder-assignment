@@ -60,11 +60,16 @@ bun install
 bunx prisma generate
 
 # 3.4 ตั้งค่า Schema ของ Database และ Seed ข้อมูลตัวอย่าง
+# คำสั่งนี้จะทำการสร้างตารางในฐานข้อมูล และรันไฟล์ seed อาหารให้โดยอัตโนมัติ
 bunx prisma migrate dev --name init
-bun prisma/seed.ts
 
 # 3.5 รัน Backend ในโหมด Development
 bun run start:dev
+```
+
+*(ตัวเลือกเสริม)* หากในอนาคตต้องการล้างข้อมูลเดิมและสร้างข้อมูลตัวอย่างใหม่ทั้งหมด ให้เพิ่มคำสั่งนี้ **(ต้องรันในโฟลเดอร์ `backend` เท่านั้น)**
+```bash
+bunx prisma db seed
 ```
 เมื่อรันสำเร็จ Nest application จะรันอยู่ที่ `http://localhost:4000`
 

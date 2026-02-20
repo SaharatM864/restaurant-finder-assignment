@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import Image from 'next/image';
 import { MapPin, Star, UtensilsCrossed } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import type { Restaurant } from '@/types/types';
 
 interface RestaurantCardProps {
@@ -8,18 +10,28 @@ interface RestaurantCardProps {
 }
 
 export function RestaurantCard({ restaurant }: RestaurantCardProps) {
+  const [isImageLoading, setIsImageLoading] = useState(true);
+
   return (
     <Card className="group overflow-hidden transition-shadow hover:shadow-lg">
       {/* รูปภาพ */}
       <div className="relative aspect-video overflow-hidden bg-muted">
         {restaurant.imageUrl ? (
-          <Image
-            src={restaurant.imageUrl}
-            alt={restaurant.name}
-            fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          />
+          <>
+            {isImageLoading && (
+              <Skeleton className="absolute inset-0 z-10 size-full rounded-none" />
+            )}
+            <Image
+              src={restaurant.imageUrl}
+              alt={restaurant.name}
+              fill
+              className={`object-cover transition-all duration-300 group-hover:scale-105 ${
+                isImageLoading ? 'opacity-0 blur-sm' : 'blur-0 opacity-100'
+              }`}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              onLoad={() => setIsImageLoading(false)}
+            />
+          </>
         ) : (
           <div className="flex size-full items-center justify-center">
             <UtensilsCrossed className="size-12 text-muted-foreground/40" />

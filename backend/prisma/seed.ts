@@ -68,7 +68,7 @@ const restaurants = [
     description: 'Northern Thai coconut curry noodle soup',
     address: 'Wongsawang, Bang Sue',
     imageUrl:
-      'https://images.unsplash.com/photo-1626804475297-4160ceeaebdd?auto=format&fit=crop&q=80&w=400',
+      'https://images.unsplash.com/photo-1559314809-0d155014e29e?auto=format&fit=crop&q=80&w=400',
     rating: 4.7,
     lat: 13.8285,
     lng: 100.5284,

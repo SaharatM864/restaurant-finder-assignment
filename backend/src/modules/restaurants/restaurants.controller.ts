@@ -18,6 +18,9 @@ export class RestaurantsController {
       throw new BadRequestException('Keyword query parameter is required');
     }
 
-    return this.restaurantsService.searchRestaurants(query.keyword);
+    const result = await this.restaurantsService.searchRestaurants(
+      query.keyword,
+    );
+    return { data: result };
   }
 }
