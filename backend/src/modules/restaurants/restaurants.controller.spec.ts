@@ -60,4 +60,14 @@ describe('RestaurantsController', () => {
     );
     expect(result).toEqual({ source: 'DATABASE', data: [] });
   });
+
+  it('should propagate errors thrown by the service', async () => {
+    mockRestaurantsService.searchRestaurants.mockRejectedValue(
+      new Error('Database connection failed'),
+    );
+
+    await expect(controller.searchRestaurants('test')).rejects.toThrow(
+      'Database connection failed',
+    );
+  });
 });

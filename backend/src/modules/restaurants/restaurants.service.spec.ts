@@ -88,4 +88,66 @@ describe('RestaurantsService', () => {
     expect(mockPrismaService.restaurant.findMany).toHaveBeenCalled();
     expect(mockPrismaService.searchCache.upsert).toHaveBeenCalled();
   });
+
+  it('should normalize keyword with trim and toLowerCase', async () => {
+    mockPrismaService.searchCache.findUnique.mockResolvedValue(null);
+    mockPrismaService.restaurant.findMany.mockResolvedValue([]);
+
+    await service.searchRestaurants('  Bang Sue  ');
+
+    // ต้องค้นหาด้วย keyword ที่ normalize แล้ว
+    expect(mockPrismaService.searchCache.findUnique).toHaveBeenCalledWith({
+      where: { keyword: 'bang sue' },
+    });
+    expect(mockPrismaService.searchCache.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { keyword: 'bang sue' },
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        create: expect.objectContaining({ keyword: 'bang sue' }),
+      }),
+    );
+  });
+
+  it('should call upsert with correct expiresAt (approximately 1 hour from now)', async () => {
+    mockPrismaService.searchCache.findUnique.mockResolvedValue(null);
+    mockPrismaService.restaurant.findMany.mockResolvedValue([
+      { id: 5, name: 'Test' },
+    ]);
+
+    const before = new Date();
+    await service.searchRestaurants('test-ttl');
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+    const upsertCall = mockPrismaService.searchCache.upsert.mock.calls[0][0];
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    const expiresAt = upsertCall.create.expiresAt as Date;
+
+    // expiresAt ต้องอยู่ในช่วง 59-61 นาทีจากตอนนี้
+    const diffMinutes = (expiresAt.getTime() - before.getTime()) / (1000 * 60);
+    expect(diffMinutes).toBeGreaterThanOrEqual(59);
+    expect(diffMinutes).toBeLessThanOrEqual(61);
+  });
+
+  it('should propagate error if database query fails', async () => {
+    mockPrismaService.searchCache.findUnique.mockResolvedValue(null);
+    mockPrismaService.restaurant.findMany.mockRejectedValue(
+      new Error('Connection refused'),
+    );
+
+    await expect(service.searchRestaurants('fail')).rejects.toThrow(
+      'Connection refused',
+    );
+  });
+
+  it('should propagate error if cache upsert fails', async () => {
+    mockPrismaService.searchCache.findUnique.mockResolvedValue(null);
+    mockPrismaService.restaurant.findMany.mockResolvedValue([]);
+    mockPrismaService.searchCache.upsert.mockRejectedValue(
+      new Error('Cache write error'),
+    );
+
+    await expect(service.searchRestaurants('fail-cache')).rejects.toThrow(
+      'Cache write error',
+    );
+  });
 });

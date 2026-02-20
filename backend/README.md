@@ -1,98 +1,173 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Backend — Restaurant Search API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## เทคโนโลยีที่ใช้ (Tech Stack)
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+| เทคโนโลยี | เวอร์ชัน | วัตถุประสงค์ |
+|-----------|---------|-------------|
+| **NestJS** | 11.x | Web Framework (Node.js) |
+| **TypeScript** | 5.x | Type-safe JavaScript |
+| **Prisma** | 7.x | ORM + Database Migration |
+| **PostgreSQL** | 15 | Relational Database |
+| **Bun** | 1.3+ | JavaScript Runtime & Package Manager |
+| **Jest** | 30.x | Unit Testing Framework |
+| **Docker Compose** | — | Database container orchestration |
 
-## Description
+## สถาปัตยกรรม (Architecture)
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
-```bash
-$ bun install
+```
+backend/
+├── prisma/                 # Database Schema & Seed Data
+├── src/
+│   ├── common/
+│   │   ├── filters/        # Global Exception Filter
+│   │   ├── interceptors/   # Response Transform Interceptor
+│   │   ├── interfaces/     # API Response Interface
+│   │   └── prisma/         # Prisma Module & Service (Global)
+│   └── modules/
+│       └── restaurants/    # Restaurant Module (Controller + Service)
+└── test/                   # E2E Tests
 ```
 
-## Compile and run the project
+## วิธีการติดตั้ง (Setup)
+
+### ข้อกำหนดเบื้องต้น (Prerequisites)
+
+- [Bun](https://bun.sh/) v1.3+
+- [Docker](https://www.docker.com/) & Docker Compose
+
+### ขั้นตอน
+
+1. **Clone โปรเจกต์ และเข้าไปที่โฟลเดอร์ backend**
+
+   ```bash
+   cd backend
+   ```
+
+2. **ติดตั้ง Dependencies**
+
+   ```bash
+   bun install
+   ```
+
+3. **ตั้งค่า Environment Variables**
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   จากนั้นแก้ไขค่าใน `.env` ตามต้องการ:
+
+   | ตัวแปร | คำอธิบาย | ค่าเริ่มต้น |
+   |--------|---------|------------|
+   | `DATABASE_URL` | Connection string ของ PostgreSQL | `postgresql://postgres:postgres@localhost:5433/restaurant_db?schema=public` |
+   | `PORT` | Port ที่ Backend จะรัน | `4000` |
+
+4. **เริ่มต้น Database ด้วย Docker Compose** (รันจาก root ของโปรเจกต์)
+
+   ```bash
+   cd ..
+   docker compose up -d
+   cd backend
+   ```
+
+5. **รัน Database Migration**
+
+   ```bash
+   bunx prisma migrate dev
+   ```
+
+6. **Seed ข้อมูลตัวอย่าง (Mock Data)**
+
+   ```bash
+   bunx prisma db seed
+   ```
+
+## วิธีการรันโปรเจกต์
 
 ```bash
-# development
-$ bun run start
+# โหมด Development (Hot Reload)
+bun run start:dev
 
-# watch mode
-$ bun run start:dev
-
-# production mode
-$ bun run start:prod
+# โหมด Production
+bun run build
+bun run start:prod
 ```
 
-## Run tests
+เมื่อรันสำเร็จ API จะพร้อมใช้งานที่ `http://localhost:4000`
+
+## API Endpoints
+
+### ค้นหาร้านอาหาร
+
+```
+GET /restaurants?keyword={keyword}
+```
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `keyword` | string | ✅ | คำค้นหา (ค่าเริ่มต้น Frontend: "Bang Sue") |
+
+**Response สำเร็จ (200):**
+
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Operation successful",
+  "data": {
+    "source": "DATABASE | CACHE",
+    "data": [
+      {
+        "id": "uuid",
+        "name": "ชื่อร้าน",
+        "description": "รายละเอียด",
+        "address": "ที่อยู่",
+        "imageUrl": "URL รูปภาพ",
+        "rating": 4.5,
+        "lat": 13.8041,
+        "lng": 100.5398
+      }
+    ]
+  }
+}
+```
+
+**Response ผิดพลาด (400):**
+
+```json
+{
+  "success": false,
+  "statusCode": 400,
+  "message": "Keyword query parameter is required",
+  "errors": null,
+  "timestamp": "2026-02-20T09:00:00.000Z",
+  "path": "/restaurants"
+}
+```
+
+## ระบบ Cache
+
+- **ประเภท:** Database-backed Cache (ตาราง `SearchCache`)
+- **TTL:** 1 ชั่วโมง — ผลลัพธ์จะถูก cache ไว้ 1 ชั่วโมง หลังหมดอายุจะ query ใหม่จาก Database
+- **กลไก:** เมื่อค้นหาคำซ้ำ → ดึงจาก Cache (source: `CACHE`), ถ้าไม่มีหรือหมดอายุ → query จาก DB แล้วบันทึก Cache ใหม่ (source: `DATABASE`)
+- **Keyword Normalization:** trim + toLowerCase เพื่อให้ "Bang Sue", "bang sue", "  BANG SUE  " ใช้ cache เดียวกัน
+
+## วิธีการทดสอบ
 
 ```bash
-# unit tests
-$ bun run test
+# รัน Unit Tests
+bun run test
 
-# e2e tests
-$ bun run test:e2e
+# รัน Tests พร้อม Coverage Report
+bun run test:cov
 
-# test coverage
-$ bun run test:cov
+# รัน E2E Tests
+bun run test:e2e
 ```
 
-## Deployment
+## ปัญหาและข้อจำกัดที่ทราบ (Known Issues / Limitations)
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ bun install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+1. **ข้อมูลเป็น Mock Data** — ไม่ได้ดึงจาก Public API ภายนอก (เช่น Google Places) ข้อมูลร้านอาหารเป็นข้อมูลจำลอง 15 ร้านในพื้นที่บางซื่อ
+2. **Cache ไม่สามารถ Invalidate ด้วยตนเอง** — ยังไม่มี Endpoint สำหรับล้าง Cache ต้องรอให้ TTL หมดอายุ (1 ชั่วโมง) เท่านั้น
+3. **ผลลัพธ์จำกัดที่ 10 รายการ** — `findMany` ใช้ `take: 10` ยังไม่มีระบบ Pagination
+4. **CORS เปิดแบบไม่จำกัด Origin** — `app.enableCors()` ไม่ได้ระบุ Origin ที่อนุญาต เหมาะสำหรับ Development เท่านั้น
