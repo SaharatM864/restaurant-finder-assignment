@@ -80,12 +80,29 @@ curl --location --request GET 'http://localhost:4000/restaurants?keyword=noodle'
 
 ---
 
-## 🚀 วิธีตั้งค่าใน Postman (อย่างเร็ว)
-หากคุณไม่คุ้นเคยกับ cURL คุณสามารถสร้าง Request ใน Postman ได้ตรงๆ ดังนี้:
-1. กด **New** > **HTTP Request**
-2. เลือก Method เป็น **GET**
-3. ช่อง URL กรอก `http://localhost:4000/restaurants`
-4. แถบ Params (Query Params) เพิ่ม:
-   - Key: `keyword`
-   - Value: `Bang Sue`
-5. กดปุ่ม **Send** เพื่อดูผลลัพธ์
+## 🚀 วิธีนำเข้า API สู่ Postman แบบรวดเร็ว (Postman Collection)
+
+โปรเจกต์นี้มาพร้อมกับไฟล์ **Postman Collection** เพื่อให้ผู้ทดสอบไม่ต้องมานั่งสร้าง Request เองให้เสียเวลา คุณสามารถทำได้ 2 วิธี:
+
+### วิธีที่ 1: นำเข้าไฟล์ Collection สำเร็จรูป (แนะนำ)
+1. เปิดโปรแกรม Postman
+2. กดปุ่ม **Import**
+3. เลือกไฟล์ `collection/collection.json` 
+4. คุณจะได้โฟลเดอร์รวบรวม API สำหรับทดสอบแบบครบถ้วนพร้อมกด Send ได้ทันที
+
+### วิธีที่ 2: รันคำสั่งสร้าง Collection ด้วยตัวเอง (Generate via Script)
+หากคุณมีการแก้ไขสเปกของ API ในอนาคต คุณสามารถ Generate ไฟล์ Collection ใหม่ได้อัตโนมัติ ด้วยไลบรารี `openapi-to-postmanv2`:
+
+1. เปิด Terminal แล้วเข้าไปที่โฟลเดอร์ `collection`:
+   ```bash
+   cd collection
+   ```
+2. ติดตั้ง Dependencies:
+   ```bash
+   bun install   # หรือ npm install
+   ```
+3. รันคำสั่งสร้าง Collection:
+   ```bash
+   bun run generate   # หรือ npm run generate
+   ```
+   *สคริปต์นี้จะอ่านโครงสร้างจากไฟล์ `spec.yaml` และสร้าง `collection.json` ออกมาให้โดยอัตโนมัติ!*

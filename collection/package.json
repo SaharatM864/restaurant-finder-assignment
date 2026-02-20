@@ -1,0 +1,12 @@
+{
+  "name": "restaurant-api-collection",
+  "version": "1.0.0",
+  "description": "Generate Postman collection for Restaurant Search API",
+  "main": "generate-collection.js",
+  "scripts": {
+    "generate": "node generate-collection.js"
+  },
+  "dependencies": {
+    "openapi-to-postmanv2": "^4.24.0"
+  }
+}

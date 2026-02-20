@@ -1,0 +1,88 @@
+openapi: 3.0.0
+info:
+  title: Restaurant Search API
+  version: 1.0.0
+  description: API for searching restaurants by keyword.
+servers:
+  - url: http://localhost:4000
+    description: Local development server
+paths:
+  /restaurants:
+    get:
+      summary: Search Restaurants
+      description: ดึงข้อมูลร้านอาหารตามคำค้นหาที่เป็น Keyword (ชื่อร้าน, ย่าน, ประเภทอาหาร)
+      parameters:
+        - in: query
+          name: keyword
+          schema:
+            type: string
+          required: true
+          description: คำที่ใช้ค้นหา เช่น Bang Sue, noodle, seafood
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  statusCode:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      source:
+                        type: string
+                        enum: [DATABASE, CACHE]
+                      data:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                            name:
+                              type: string
+                            description:
+                              type: string
+                            address:
+                              type: string
+                            imageUrl:
+                              type: string
+                            rating:
+                              type: number
+                            lat:
+                              type: number
+                            lng:
+                              type: number
+                            createdAt:
+                              type: string
+                              format: date-time
+                            updatedAt:
+                              type: string
+                              format: date-time
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  statusCode:
+                    type: integer
+                  message:
+                    type: string
+                  errors:
+                    nullable: true
+                  timestamp:
+                    type: string
+                    format: date-time
+                  path:
+                    type: string

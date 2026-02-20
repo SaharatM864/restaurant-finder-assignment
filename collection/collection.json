@@ -1,0 +1,143 @@
+{
+  "item": [
+    {
+      "id": "3bfec678-0c14-4bec-8511-608a1f293a8f",
+      "name": "Search Restaurants",
+      "request": {
+        "name": "Search Restaurants",
+        "description": {
+          "content": "ดึงข้อมูลร้านอาหารตามคำค้นหาที่เป็น Keyword (ชื่อร้าน, ย่าน, ประเภทอาหาร)",
+          "type": "text/plain"
+        },
+        "url": {
+          "path": [
+            "restaurants"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [
+            {
+              "disabled": false,
+              "key": "keyword",
+              "value": "<string>",
+              "description": "(Required) คำที่ใช้ค้นหา เช่น Bang Sue, noodle, seafood"
+            }
+          ],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "method": "GET",
+        "auth": null
+      },
+      "response": [
+        {
+          "id": "afbba801-8f9d-448c-a256-d01be0f9254f",
+          "name": "Successful operation",
+          "originalRequest": {
+            "url": {
+              "path": [
+                "restaurants"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "<string>"
+                }
+              ],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "body": {}
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"success\": true,\n  \"statusCode\": -734317,\n  \"message\": \"exercitation commodo\",\n  \"data\": {\n    \"source\": \"CACHE\",\n    \"data\": [\n      {\n        \"id\": \"f990375d-2b45-185c-4943-54d5107b60bf\",\n        \"name\": \"amet\",\n        \"description\": \"ulla\",\n        \"address\": \"velit\",\n        \"imageUrl\": \"Lorem dolor anim\",\n        \"rating\": 28145933.378588468,\n        \"lat\": -53273930.403577104,\n        \"lng\": 66903564.020322084,\n        \"createdAt\": \"1957-01-09T14:52:58.971Z\",\n        \"updatedAt\": \"2007-04-17T20:16:55.071Z\"\n      },\n      {\n        \"id\": \"641773ad-1e94-ea12-788a-0343cd3f187e\",\n        \"name\": \"sunt consequat\",\n        \"description\": \"aliquip\",\n        \"address\": \"eiusmod dolore adipisicin\",\n        \"imageUrl\": \"ut magna\",\n        \"rating\": 17799403.70550342,\n        \"lat\": 56245639.38477403,\n        \"lng\": 97847658.04143924,\n        \"createdAt\": \"1973-12-10T12:22:45.135Z\",\n        \"updatedAt\": \"2000-07-01T07:49:21.734Z\"\n      }\n    ]\n  }\n}",
+          "cookie": [],
+          "_postman_previewlanguage": "json"
+        },
+        {
+          "id": "dcf2fd30-c1f0-4cd9-b065-189e5e2cff23",
+          "name": "Bad request",
+          "originalRequest": {
+            "url": {
+              "path": [
+                "restaurants"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "<string>"
+                }
+              ],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "body": {}
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"success\": true,\n  \"statusCode\": -32523995,\n  \"message\": \"nostrud ex\",\n  \"errors\": {},\n  \"timestamp\": \"2002-02-02T07:52:53.663Z\",\n  \"path\": \"fugiat irure\"\n}",
+          "cookie": [],
+          "_postman_previewlanguage": "json"
+        }
+      ],
+      "event": [],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      }
+    }
+  ],
+  "event": [],
+  "variable": [
+    {
+      "type": "string",
+      "value": "http://localhost:4000",
+      "key": "baseUrl"
+    }
+  ],
+  "info": {
+    "_postman_id": "4f2da63a-2c94-4480-8377-5d3ae53f5752",
+    "name": "Restaurant Search API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": {
+      "content": "API for searching restaurants by keyword.",
+      "type": "text/plain"
+    }
+  }
+}
