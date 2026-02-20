@@ -1,0 +1,25 @@
+{
+  "name": "fullstack-assignment-root",
+  "version": "1.0.0",
+  "description": "Root package for running frontend and backend concurrently",
+  "scripts": {
+    "dev": "concurrently \"bun --cwd backend run start:dev\" \"bun --cwd frontend run dev\"",
+    "install:all": "bun install && bun --cwd backend install && bun --cwd frontend install",
+    "build:all": "bun --cwd backend run build && bun --cwd frontend run build",
+    "clean": "rm -rf node_modules bun.lock bun.lockb package-lock.json yarn.lock pnpm-lock.yaml",
+    "clean:all": "bun run clean && bun --cwd backend run clean && bun --cwd frontend run clean",
+    "clean:cache": "bun pm cache rm",
+    "clean:deep": "bun run clean:all && bun pm cache rm",
+    "upgrade": "bun update -i -r",
+    "upgrade:backend": "bun --cwd backend run upgrade",
+    "upgrade:frontend": "bun --cwd frontend run upgrade",
+    "upgrade:all": "concurrently \"bun run upgrade\" \"bun --cwd backend run upgrade\" \"bun --cwd frontend run upgrade\"",
+    "format": "prettier --write .",
+    "preinstall": "npx only-allow bun"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "prettier": "^3.8.1",
+    "prettier-plugin-tailwindcss": "^0.7.2"
+  }
+}

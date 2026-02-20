@@ -1,0 +1,32 @@
+name: Check for unwanted lockfiles
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  check-lockfiles:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for non-bun lockfiles
+        run: |
+          found_unwanted_lockfiles=false
+          if find . -name "package-lock.json" | grep -q "package-lock.json"; then
+            echo "Error: package-lock.json detected. Please use bun.lock or bun.lockb only."
+            found_unwanted_lockfiles=true
+          fi
+          if find . -name "yarn.lock" | grep -q "yarn.lock"; then
+            echo "Error: yarn.lock detected. Please use bun.lock or bun.lockb only."
+            found_unwanted_lockfiles=true
+          fi
+          if find . -name "pnpm-lock.yaml" | grep -q "pnpm-lock.yaml"; then
+            echo "Error: pnpm-lock.yaml detected. Please use bun.lock or bun.lockb only."
+            found_unwanted_lockfiles=true
+          fi
+
+          if [ "$found_unwanted_lockfiles" = true ]; then
+            exit 1
+          fi

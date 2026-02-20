@@ -2,6 +2,13 @@
 node_modules/
 */node_modules/
 
+# Ignore other lockfiles and allow bun lock
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+!bun.lockb
+!bun.lock
+
 # Environment variables
 .env
 .env.*

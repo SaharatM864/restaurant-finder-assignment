@@ -1,4 +1,10 @@
 node_modules
+# Ignore other lockfiles and allow bun lock
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+!bun.lockb
+!bun.lock
 # Keep environment variables out of version control
 .env
 
