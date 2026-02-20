@@ -1,14 +1,14 @@
 # Restaurant Search Application (Fullstack Assignment)
 
-โปรเจกต์ค้นหาร้านอาหารพร้อมระบบ Cache และ UI ที่ทันสมัย พัฒนาด้วย **NestJS** (Backend) และ **Next.js** (Frontend)
+โปรเจกต์ค้นหาร้านอาหารพร้อมระบบ Cache พัฒนาด้วย **NestJS** (Backend) และ **Next.js** (Frontend)
 
 ## 📌 โครงสร้างโปรเจกต์ (Project Structure)
 
 ```text
 fullstack-assignment/
-├── backend/            # NestJS API, Prisma ORM, PostgreSQL ดึงและประมวลผลข้อมูล
-├── frontend/           # Next.js (App Router), Tailwind CSS v4, Shadcn/UI (แสดงผล UI)
-├── API_COLLECTION.md   # คู่มือและวิธีการทดสอบ API (Postman / cURL) <-- [มีรายละเอียดที่นี่]
+├── backend/            # NestJS API, Prisma ORM, PostgreSQL (ดึงและประมวลผลข้อมูล)
+├── frontend/           # Next.js (App Router), Tailwind CSS v4, Shadcn/UI (ส่วนแสดงผล UI)
+├── API_COLLECTION.md   # คู่มือและวิธีการทดสอบ API
 └── docker-compose.yml  # ไฟล์สำหรับ Start Database (PostgreSQL) ผ่าน Docker
 ```
 
@@ -16,27 +16,27 @@ fullstack-assignment/
 
 ## 🚀 วิธีการรันโปรเจกต์ (Quick Start)
 
-เพื่อให้ผู้ตรวจหรือคนในทีมสามารถรันโปรเจกต์ได้อย่างราบรื่น กรุณาดำเนินการตามขั้นตอนต่อไปนี้**เรียงตามลำดับอย่างเคร่งครัด**
+กรุณาดำเนินการตามขั้นตอนต่อไปนี้ตามลำดับ
 
-### 1. ข้อกำหนดเบื้องต้น (Prerequisites) ก่อนรัน
-จำเป็นต้องมี Tools เหล่านี้ในเครื่องของคุณ:
-- **Bun** v1.3+ (แนะนำเพราะเร็วกว่า npm/yarn: `npm install -g bun` คร่าวๆ หรือใช้คำสั่งตาม [เว็บหลักของ Bun](https://bun.sh/))
-- **Docker** & **Docker Compose** (ทำงานอยู่แบบ Background)
+### 1. ข้อกำหนดเบื้องต้น (Prerequisites)
+ก่อนเริ่มต้น จำเป็นต้องมีเครื่องมือต่อไปนี้:
+- **Bun** v1.3+ (ติดตั้งผ่าน `npm install -g bun` หรืออ้างอิงจาก [bun.sh](https://bun.sh/))
+- **Docker** และ **Docker Compose** (สำหรับรัน Database)
 
 ---
 
-### 2. เริ่มต้นและจำลองฐานข้อมูล (Database Setup)
+### 2. ตั้งค่าฐานข้อมูล (Database Setup)
 
-โปรเจกต์นี้ใช้ PostgreSQL รันโดย Docker
-เปิด Terminal ใหม่ (อยู่ตำแหน่ง root directory ของโปรเจกต์)
+โปรเจกต์นี้ใช้ PostgreSQL รันผ่าน Docker
+เปิด Terminal ที่ root directory ของโปรเจกต์:
 
 ```bash
 docker compose up -d
 ```
-หลังจากคำสั่งนี้เสร็จสิ้น Database จะรันขึ้นมาอยู่ที่ Port `5433` (ตรวจสอบได้ด้วย `docker ps`)
+หลังจากคำสั่งทำงานเสร็จสิ้น Database จะรันอยู่ที่ Port `5433` (ตรวจสอบด้วย `docker ps`)
 
 **📌 เครื่องมือจัดการ Database (pgAdmin)**
-โปรเจกต์นี้มาพร้อมกับ pgAdmin สำหรับดูข้อมูลแบบ GUI:
+โปรเจกต์นี้รวม pgAdmin สำหรับจัดการฐานข้อมูลผ่าน GUI:
 - URL: `http://localhost:5050`
 - Email: `admin@admin.com`
 - Password: `admin123`
@@ -45,74 +45,72 @@ docker compose up -d
 
 ### 3. ตั้งค่าและรัน Backend
 
-เปิด Terminal เปลี่ยนไปยังโฟลเดอร์ฝั่งของฐานข้อมูล/API (ต้องติดตั้ง Dependency, สร้าง Client และ รัน Seed ก่อน)
+เปิด Terminal เปลี่ยนไปยังโฟลเดอร์ `backend`:
 
 ```bash
 cd backend
 
-# 3.1) คัดลอก Environment Variable (ใช้ค่าเริ่มต้นทั้งหมดในนั้น)
-cp .env.example .env  # (หากใช้ Windows CMD ให้ใช้ copy .env.example .env)
+# 3.1 คัดลอก Environment Variable (ใช้ค่าเริ่มต้นตามไฟล์ example)
+cp .env.example .env
 
-# 3.2) ติดตั้ง Dependencies
+# 3.2 ติดตั้ง Dependencies
 bun install
 
-# 3.3) สร้าง Prisma Client (หลีกเลี่ยง Type Error)
+# 3.3 สร้าง Prisma Client
 bunx prisma generate
 
-# 3.4) ตั้งค่า Schema ของ Database ใหม่และ Seed ข้อมูลตัวอย่าง
+# 3.4 ตั้งค่า Schema ของ Database และ Seed ข้อมูลตัวอย่าง
 bunx prisma migrate dev --name init
 bun prisma/seed.ts
 
-# 3.5) สตาร์ท Backend ด้วยโหมด Development (รันที่ port 4000)
+# 3.5 รัน Backend ในโหมด Development
 bun run start:dev
 ```
-เมื่อรันสำเร็จ จะปรากฏข้อความว่า Nest application กำลังทำงานที่ `http://localhost:4000`
+เมื่อรันสำเร็จ Nest application จะรันอยู่ที่ `http://localhost:4000`
 
 **📚 การทดสอบ API (Postman / cURL)**
-โปรเจกต์นี้ได้เตรียมคู่มือ API และตัวอย่างการยิง Request ไว้ให้คุณแล้ว
-👉 ดูวิธีการส่ง API อย่างละเอียด หรือวิธีนำไปใช้ใน Postman ได้ที่: [API_COLLECTION.md](./API_COLLECTION.md)
+สามารถดูวิธีการเรียก API และตัวอย่างการใช้งานได้ที่: [API_COLLECTION.md](./API_COLLECTION.md)
 
 ---
 
 ### 4. ตั้งค่าและรัน Frontend
 
-เปิด Terminal อีกหน้าต่าง แล้วไปยังโฟลเดอร์ฝั่งแสดงผล UI:
+เปิด Terminal ใหม่อีกหน้าต่าง แล้วไปยังโฟลเดอร์ `frontend`:
 
 ```bash
 cd frontend
 
-# 4.1) คัดลอก Environment Variable (เชื่อมไปที่ backend port 4000)
-cp .env.example .env  # (หากใช้ Windows CMD ให้ใช้ copy .env.example .env)
+# 4.1 คัดลอก Environment Variable (เชื่อมต่อกับ backend port 4000)
+cp .env.example .env
 
-# 4.2) ติดตั้ง Dependencies
+# 4.2 ติดตั้ง Dependencies
 bun install
 
-# 4.3) สตาร์ท Web Application โหมด Development (รันที่ port 3000)
+# 4.3 รัน Web Application ในโหมด Development
 bun run dev
 ```
 
-เปิด Browser แล้วไปที่ `http://localhost:3000` คุณจะเห็นหน้าค้นหาร้านอาหารพร้อมใช้งาน มี "Bang Sue" เป็นคำเริ่มต้นในการแสดงผล
-
+เปิด Browser ไปที่ `http://localhost:3000` จะแสดงหน้าค้นหาร้านอาหาร โดยใช้คำว่า "Bang Sue" เป็นค่าเริ่มต้น
 
 ---
 
-## 🛠 ข้อมูลทางเทคนิคและจุดสำคัญของแอป (Technical Highlights)
+## 🛠 ข้อมูลทางเทคนิคที่สำคัญ (Technical Highlights)
 
 ### 📌 Backend (NestJS + Prisma)
-- **Error Handling ปลอดภัย:** บีบ Exception ทั้งหมดผ่าน `GlobalExceptionFilter` ให้ออกมาเป็นโครงสร้าง `{ success, statusCode, message }` เหมือนกันเสมอ
-- **Response Format มาตรฐาน:** ครอบ Response สำเร็จทุกตัวเข้า `TransformInterceptor`
-- **Cache Strategy:** นำ Cached Keyword มาใช้จาก Database `SearchCache` ซึ่งมีการกำหนดวันหมดอายุเป็น `TTL 1 ชั่วโมง`. ถ้า Hit จะ Response อย่างรวดเร็ว และตอบใน attribute `source` ว่าเป็น `CACHE` หรือ `DATABASE`
+- **Error Handling:** จัดการ Exception ผ่าน `GlobalExceptionFilter` เพื่อให้ได้รูปแบบ `{ success, statusCode, message }` ที่คงที่เสมอ
+- **Response Format:** จัดรูปแบบ Response ที่สำเร็จผ่าน `TransformInterceptor`
+- **Cache Strategy:** นำข้อมูลคำค้นหาที่เคยค้นมาใช้งานจากตาราง `SearchCache` ใน Database โดยกำหนดอายุ Cache (TTL) ที่ 1 ชั่วโมง ระบบจะระบุผ่าน attribute `source` ว่าเป็น `CACHE` หรือ `DATABASE`
 
 ### 📌 Frontend (Next.js + React Query)
-- **Styling:** Tailwind CSS เวอร์ชัน 4 พร้อม Shadcn (UI New York Style) ใช้ตัวจัดการ Theme ที่สลับ (Dark/Light Mode) ได้ 
-- **State Management:** นำ Data กลับมาด้วย `@tanstack/react-query` ช่วยในเรื่อง caching ในระดับของ Client และลด Request API ฝั่งเดียวกันแบบซ้ำซ้อน
-- **Robust UI (Error Boundaries):** ระบบแสดง Loading Skeletons แบบแยกชิ้น (Grid) เมื่อยังดึงข้อมูลไม่สำเร็จ และมี Empty Component ตอบกลับผู้ใช้ในกรณีค้นคำที่ไม่มีอยู่จริง
+- **Styling:** ใช้ Tailwind CSS ร่วมกับ Shadcn/UI รองรับการเปลี่ยน Theme (Dark/Light Mode)
+- **State Management:** จัดการข้อมูลด้วย `@tanstack/react-query` สำหรับทำ Caching ระดับ Client และลดการเรียก API ซ้ำซ้อน
+- **Error Boundaries & Loading:** แสดงผล Loading Skeletons ระหว่างรอข้อมูล และแสดง Empty Component เมื่อไม่พบผลลัพธ์การค้นหา
 
 ---
 
 ## 🧪 การทดสอบ (Testing)
 
-สำหรับการรันชุดทดสอบ Backend
+การรันชุดทดสอบของ Backend
 
 ```bash
 cd backend
@@ -124,5 +122,5 @@ bun run test:e2e    # End-to-End Tests
 
 ## ⚠️ ปัญหาและข้อจำกัด (Limitations & Known Issues)
 
-- ข้อมูลร้านอาหาร (Database Seed) มีประมาณ 15 ร้านในพื้นที่ **"บางซื่อ"** เป็นหลัก (Mock Data) หากค้นหาจังหวัดไกลๆ อาจไม่แสดงข้อมูล
-- CORS (Cross-Origin Resource Sharing) ปัจจุบันเปิดทุกช่องทาง `app.enableCors()` สำหรับการทดสอบ Development
+- ข้อมูลร้านอาหาร (Database Seed) ใช้ Mock Data เป็นร้านอาหารในพื้นที่ **บางซื่อ** เป็นหลัก หากค้นหาพื้นที่อื่นอาจไม่พบข้อมูล
+- CORS (Cross-Origin Resource Sharing) ปัจจุบันตั้งค่าเปิดรับทุกช่องทาง (`app.enableCors()`) เพื่อความสะดวกในการ Development

@@ -1,9 +1,9 @@
 # แหล่งรวมรูปแบบการเรียกใช้งาน API (API Collection)
 
-เอกสารนี้รวบรวม Request ที่จำเป็นสำหรับการทดสอบระบบ Restaurant Search Application คุณสามารถใช้คำสั่ง **cURL** ด้านล่าง หรือนำข้อมูลไปสร้าง Request ในโปรแกรมอย่าง **Postman**, **Insomnia**, หรือ **Thunder Client** ได้เลย
+เอกสารนี้รวบรวม Request ที่จำเป็นสำหรับการทดสอบระบบ Restaurant Search Application สามารถใช้คำสั่ง **cURL** ด้านล่าง หรือนำข้อมูลไปสร้าง Request ในแอปพลิเคชันอย่าง **Postman**, **Insomnia**, หรือ **Thunder Client** ได้
 
 ## Base URL
-โดยค่าเริ่มต้น Backend จะรันอยู่ที่:
+โดยค่าเริ่มต้น Backend จะทำงานที่:
 ```text
 http://localhost:4000
 ```
@@ -12,8 +12,8 @@ http://localhost:4000
 
 ## 1. ค้นหาร้านอาหาร (Search Restaurants)
 
-ดึงข้อมูลร้านอาหารตามคำค้นหาที่เป็น Keyword (ชื่อร้าน, ย่าน, ประเภทอาหาร) 
-**หมายเหตุ:** ระบุ Keyword เป็นตัวพิมพ์เล็กหรือใหญ่ก็ได้ (Case-insensitive)
+ดึงข้อมูลร้านอาหารตามคำค้นหา (keyword) 
+**หมายเหตุ:** สามารถระบุ Keyword เป็นตัวพิมพ์เล็กหรือใหญ่ก็ได้ (Case-insensitive)
 
 ### HTTP Request
 - **Method:** `GET`
@@ -21,7 +21,7 @@ http://localhost:4000
 - **Query Parameters:**
   - `keyword` (string, required): คำที่ใช้ค้นหา เช่น `Bang Sue`, `noodle`, `seafood`
 
-### 📝 ตัวอย่าง cURL (ทดสอบผ่าน Terminal)
+### 📝 ตัวอย่าง cURL
 
 **ค้นหาคำว่า "Bang Sue"**
 ```bash
@@ -35,7 +35,7 @@ curl --location --request GET 'http://localhost:4000/restaurants?keyword=noodle'
 
 ### 📩 ตัวอย่างข้อมูลตอบกลับ (Success Response - 200 OK)
 
-ข้อมูลถูกครอบไว้ด้วย ApiResponse Format มาตรฐาน และจะระบุ `source` เพื่อให้รู้ว่าได้ข้อมูลมาจากตารางจริงหรือจาก Cache 
+ข้อมูลถูกจัดส่งในรูปแบบ ApiResponse มาตรฐาน โดยระบุ `source` ว่านำข้อมูลมาจาก Database หรือ Cache 
 
 ```json
 {
@@ -57,7 +57,6 @@ curl --location --request GET 'http://localhost:4000/restaurants?keyword=noodle'
                 "createdAt": "2024-05-18T10:30:00.000Z",
                 "updatedAt": "2024-05-18T10:30:00.000Z"
             }
-            // ... ร้านอื่นๆ ...
         ]
     }
 }
@@ -65,7 +64,7 @@ curl --location --request GET 'http://localhost:4000/restaurants?keyword=noodle'
 
 ### ❌ ตัวอย่าง Error (Bad Request - 400)
 
-กรณีที่ไม่ส่ง Query parameter `keyword` เข้ามา หรือส่งเป็นค่าว่าง
+กรณีที่ไม่ส่ง Query parameter `keyword` เข้ามา จะได้รับผลลัพธ์ดังนี้:
 
 ```json
 {
@@ -80,29 +79,22 @@ curl --location --request GET 'http://localhost:4000/restaurants?keyword=noodle'
 
 ---
 
-## 🚀 วิธีนำเข้า API สู่ Postman แบบรวดเร็ว (Postman Collection)
+## 🚀 วิธีนำเข้า API Collection (สำหรับ Postman)
 
-โปรเจกต์นี้มาพร้อมกับไฟล์ **Postman Collection** เพื่อให้ผู้ทดสอบไม่ต้องมานั่งสร้าง Request เองให้เสียเวลา คุณสามารถทำได้ 2 วิธี:
+โปรเจกต์นี้รวมไฟล์ **Postman Collection** เพื่อความสะดวกในการทดสอบ มีวิธีการใช้งาน 2 วิธี:
 
-### วิธีที่ 1: นำเข้าไฟล์ Collection สำเร็จรูป (แนะนำ)
+### วิธีที่ 1: นำเข้าไฟล์ Collection ประกอบ (แนะนำ)
 1. เปิดโปรแกรม Postman
 2. กดปุ่ม **Import**
-3. เลือกไฟล์ `collection/collection.json` 
-4. คุณจะได้โฟลเดอร์รวบรวม API สำหรับทดสอบแบบครบถ้วนพร้อมกด Send ได้ทันที
+3. เลือกไฟล์ `backend/docs/collection.json` 
+4. โฟลเดอร์ API สำหรับการทดสอบจะปรากฏขึ้น พร้อมใช้งาน
 
-### วิธีที่ 2: รันคำสั่งสร้าง Collection ด้วยตัวเอง (Generate via Script)
-หากคุณมีการแก้ไขสเปกของ API ในอนาคต คุณสามารถ Generate ไฟล์ Collection ใหม่ได้อัตโนมัติ ด้วยไลบรารี `openapi-to-postmanv2`:
+### วิธีที่ 2: รันคำสั่งสร้าง Collection (Generate via Script)
+หากมีการแก้ไข API Specification (spec.yaml) ในภายหลัง สามารถ Generate ไฟล์ Collection ใหม่ได้อัตโนมัติ:
 
-1. เปิด Terminal แล้วเข้าไปที่โฟลเดอร์ `collection`:
+1. เปิด Terminal ที่ระดับ root directory ของโปรเจกต์
+2. รันคำสั่งสร้าง Collection:
    ```bash
-   cd collection
+   bun run generate
    ```
-2. ติดตั้ง Dependencies:
-   ```bash
-   bun install   # หรือ npm install
-   ```
-3. รันคำสั่งสร้าง Collection:
-   ```bash
-   bun run generate   # หรือ npm run generate
-   ```
-   *สคริปต์นี้จะอ่านโครงสร้างจากไฟล์ `spec.yaml` และสร้าง `collection.json` ออกมาให้โดยอัตโนมัติ!*
+   *หมายเหตุ: สคริปต์จะอ่านโครงสร้าง API จาก `backend/docs/spec.yaml` และเขียนไฟล์ `backend/docs/collection.json` ให้โดยอัตโนมัติ*
