@@ -19,7 +19,9 @@ fullstack-assignment/
 กรุณาดำเนินการตามขั้นตอนต่อไปนี้ตามลำดับ
 
 ### 1. ข้อกำหนดเบื้องต้น (Prerequisites)
+
 ก่อนเริ่มต้น จำเป็นต้องมีเครื่องมือต่อไปนี้:
+
 - **Bun** v1.3+ (ติดตั้งผ่าน `npm install -g bun` หรืออ้างอิงจาก [bun.sh](https://bun.sh/))
 - **Docker** และ **Docker Compose** (สำหรับรัน Database)
 
@@ -33,14 +35,16 @@ fullstack-assignment/
 ```bash
 docker compose up -d
 ```
+
 หลังจากคำสั่งทำงานเสร็จสิ้น Database จะรันอยู่ที่ Port `5433` (ตรวจสอบด้วย `docker ps`)
 
 **📌 เครื่องมือจัดการ Database (pgAdmin)**
 โปรเจกต์นี้รวม pgAdmin ที่ตั้งค่าให้เชื่อมต่อกับฐานข้อมูลอัตโนมัติ:
+
 - URL: `http://localhost:5050`
 - Email ล็อกอิน: `admin@admin.com`
 - Password ล็อกอิน: `admin123`
-- *💡 หมายเหตุ: เมื่อล็อกอินเข้าสู่ระบบแล้ว ด้านซ้ายมือจะมีเซิร์ฟเวอร์ `Restaurant DB (Auto-Connected)` เตรียมไว้ให้ คุณสามารถดับเบิลคลิกและกรอกรหัสผ่าน `postgres` (หรือรหัส DB ที่ตั้งไว้) เพื่อดูข้อมูลได้ทันที*
+- _💡 หมายเหตุ: เมื่อล็อกอินเข้าสู่ระบบแล้ว ด้านซ้ายมือจะมีเซิร์ฟเวอร์ `Restaurant DB (Auto-Connected)` เตรียมไว้ให้ คุณสามารถดับเบิลคลิกและกรอกรหัสผ่าน `postgres` (หรือรหัส DB ที่ตั้งไว้) เพื่อดูข้อมูลได้ทันที_
 
 ---
 
@@ -68,10 +72,12 @@ bunx prisma migrate dev --name init
 bun run start:dev
 ```
 
-*(ตัวเลือกเสริม)* หากในอนาคตต้องการล้างข้อมูลเดิมและสร้างข้อมูลตัวอย่างใหม่ทั้งหมด ให้เพิ่มคำสั่งนี้ **(ต้องรันในโฟลเดอร์ `backend` เท่านั้น)**
+_(ตัวเลือกเสริม)_ หากในอนาคตต้องการล้างข้อมูลเดิมและสร้างข้อมูลตัวอย่างใหม่ทั้งหมด ให้เพิ่มคำสั่งนี้ **(ต้องรันในโฟลเดอร์ `backend` เท่านั้น)**
+
 ```bash
 bunx prisma db seed
 ```
+
 เมื่อรันสำเร็จ Nest application จะรันอยู่ที่ `http://localhost:4000`
 
 **📚 การทดสอบ API (Postman / cURL)**
@@ -103,11 +109,13 @@ bun run dev
 ## 🛠 ข้อมูลทางเทคนิคที่สำคัญ (Technical Highlights)
 
 ### 📌 Backend (NestJS + Prisma)
+
 - **Error Handling:** จัดการ Exception ผ่าน `GlobalExceptionFilter` ทุก response ที่ error จะอยู่ในรูปแบบ `{ success, statusCode, message }` เสมอ
 - **Response Format:** จัดรูปแบบ Response ที่สำเร็จผ่าน `TransformInterceptor` ทุก response จะอยู่ในรูปแบบ `{ success, statusCode, data }` เสมอ
 - **Cache Strategy:** รายละเอียดอยู่ในหัวข้อ 📦 ระบบ Cache ด้านล่าง
 
 ### 📌 Frontend (Next.js + React Query)
+
 - **Styling:** ใช้ Tailwind CSS ร่วมกับ Shadcn/UI รองรับ Dark/Light Mode
 - **State Management:** ใช้ `@tanstack/react-query` จัดการ state ของ API calls ที่ฝั่ง client
 - **Loading & Empty State:** แสดง Skeleton ระหว่างโหลดข้อมูล และแสดง Empty Component เมื่อไม่พบผลลัพธ์
@@ -142,23 +150,23 @@ model SearchCache {
 
 ### รายละเอียดที่ควรทราบ
 
-| หัวข้อ | รายละเอียด |
-|---|---|
-| **TTL (Time To Live)** | 1 ชั่วโมง — หลังจากนี้ระบบจะ query ใหม่จาก Database |
-| **Keyword Normalization** | `trim().toLowerCase()` ทำให้ `"Bang Sue"`, `"bang sue"`, `"  BANG SUE  "` ใช้ cache เดียวกัน |
-| **Upsert** | ใช้ `upsert` เขียน cache — ถ้า keyword มีอยู่แล้ว (หมดอายุ) จะ update แทนสร้างใหม่ |
-| **Cache ผลลัพธ์ว่าง** | keyword ที่ค้นหาแล้วไม่พบร้านก็ถูก cache เพื่อไม่ให้ query ซ้ำ |
-| **Graceful Degradation** | ถ้าเขียน cache ล้มเหลว (เช่น DB เต็ม) ระบบจะ log warning แล้วส่งผลลัพธ์จาก Database กลับไปตามปกติ ไม่ทำให้ request ล้มเหลว |
-| **Source Indicator** | ทุก response จะระบุ `source: "DATABASE"` หรือ `"CACHE"` เพื่อให้ Frontend แสดงที่มาข้อมูลได้ |
+| หัวข้อ                    | รายละเอียด                                                                                                                 |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **TTL (Time To Live)**    | 1 ชั่วโมง — หลังจากนี้ระบบจะ query ใหม่จาก Database                                                                        |
+| **Keyword Normalization** | `trim().toLowerCase()` ทำให้ `"Bang Sue"`, `"bang sue"`, `"  BANG SUE  "` ใช้ cache เดียวกัน                               |
+| **Upsert**                | ใช้ `upsert` เขียน cache — ถ้า keyword มีอยู่แล้ว (หมดอายุ) จะ update แทนสร้างใหม่                                         |
+| **Cache ผลลัพธ์ว่าง**     | keyword ที่ค้นหาแล้วไม่พบร้านก็ถูก cache เพื่อไม่ให้ query ซ้ำ                                                             |
+| **Graceful Degradation**  | ถ้าเขียน cache ล้มเหลว (เช่น DB เต็ม) ระบบจะ log warning แล้วส่งผลลัพธ์จาก Database กลับไปตามปกติ ไม่ทำให้ request ล้มเหลว |
+| **Source Indicator**      | ทุก response จะระบุ `source: "DATABASE"` หรือ `"CACHE"` เพื่อให้ Frontend แสดงที่มาข้อมูลได้                               |
 
 ### ตำแหน่งโค้ดที่เกี่ยวข้อง
 
-| ไฟล์ | หน้าที่ |
-|---|---|
-| `backend/prisma/schema.prisma` | กำหนดโครงสร้างตาราง `SearchCache` |
-| `backend/src/modules/restaurants/restaurants.service.ts` | Logic ทั้งหมดของระบบ Cache (ตรวจ/เขียน/ลบ) |
-| `backend/src/modules/restaurants/restaurants.service.spec.ts` | Unit tests 11 cases ครอบคลุมทุก flow |
-| `backend/test/restaurants.e2e-spec.ts` | E2E tests 6 cases ทดสอบกับ Database จริง |
+| ไฟล์                                                          | หน้าที่                                    |
+| ------------------------------------------------------------- | ------------------------------------------ |
+| `backend/prisma/schema.prisma`                                | กำหนดโครงสร้างตาราง `SearchCache`          |
+| `backend/src/modules/restaurants/restaurants.service.ts`      | Logic ทั้งหมดของระบบ Cache (ตรวจ/เขียน/ลบ) |
+| `backend/src/modules/restaurants/restaurants.service.spec.ts` | Unit tests 11 cases ครอบคลุมทุก flow       |
+| `backend/test/restaurants.e2e-spec.ts`                        | E2E tests 6 cases ทดสอบกับ Database จริง   |
 
 ---
 
@@ -172,26 +180,26 @@ bun run test:e2e    # E2E Tests (ต้องรัน Docker ก่อน)
 
 ### Unit Tests ที่ครอบคลุมระบบ Cache
 
-| Test Case | ทดสอบอะไร |
-|---|---|
-| Cache Hit | ถ้า cache ยังไม่หมดอายุ → ส่งข้อมูลจาก cache, ไม่ query DB |
-| Cache Miss | ถ้าไม่มี cache → query DB แล้วเขียน cache |
-| Cache Expired | ถ้า cache หมดอายุ → query DB ใหม่แล้ว update cache |
-| Keyword Normalization | `"  Bang Sue  "` → ค้นหาด้วย `"bang sue"` |
-| TTL ถูกต้อง | `expiresAt` ห่างจากตอนบันทึก ~1 ชั่วโมง |
-| DB Error | ถ้า query DB ล้มเหลว → throw error ไปยัง client |
-| Cache Write Failure | ถ้าเขียน cache ล้มเหลว → ไม่ throw error, ส่งผลลัพธ์จาก DB กลับปกติ |
-| Cache Empty Results | keyword ที่ไม่มีผลลัพธ์ก็ต้อง cache |
-| Clean Expired Cache | method ลบ cache ที่หมดอายุทำงานถูกต้อง |
+| Test Case             | ทดสอบอะไร                                                           |
+| --------------------- | ------------------------------------------------------------------- |
+| Cache Hit             | ถ้า cache ยังไม่หมดอายุ → ส่งข้อมูลจาก cache, ไม่ query DB          |
+| Cache Miss            | ถ้าไม่มี cache → query DB แล้วเขียน cache                           |
+| Cache Expired         | ถ้า cache หมดอายุ → query DB ใหม่แล้ว update cache                  |
+| Keyword Normalization | `"  Bang Sue  "` → ค้นหาด้วย `"bang sue"`                           |
+| TTL ถูกต้อง           | `expiresAt` ห่างจากตอนบันทึก ~1 ชั่วโมง                             |
+| DB Error              | ถ้า query DB ล้มเหลว → throw error ไปยัง client                     |
+| Cache Write Failure   | ถ้าเขียน cache ล้มเหลว → ไม่ throw error, ส่งผลลัพธ์จาก DB กลับปกติ |
+| Cache Empty Results   | keyword ที่ไม่มีผลลัพธ์ก็ต้อง cache                                 |
+| Clean Expired Cache   | method ลบ cache ที่หมดอายุทำงานถูกต้อง                              |
 
 ### E2E Tests
 
-| Test Case | ทดสอบอะไร |
-|---|---|
-| ไม่ส่ง keyword → 400 | Validation ทำงาน |
-| keyword ว่าง → 400 | Validation ทำงาน |
-| ค้นหาครั้งแรก → DATABASE | ได้ข้อมูลจาก DB และ response format ถูกต้อง |
-| ค้นหาครั้งที่ 2 → CACHE | keyword เดิม ได้ข้อมูลจาก cache |
+| Test Case                 | ทดสอบอะไร                                         |
+| ------------------------- | ------------------------------------------------- |
+| ไม่ส่ง keyword → 400      | Validation ทำงาน                                  |
+| keyword ว่าง → 400        | Validation ทำงาน                                  |
+| ค้นหาครั้งแรก → DATABASE  | ได้ข้อมูลจาก DB และ response format ถูกต้อง       |
+| ค้นหาครั้งที่ 2 → CACHE   | keyword เดิม ได้ข้อมูลจาก cache                   |
 | Normalize keyword → CACHE | keyword ต่าง casing/whitespace ใช้ cache เดียวกัน |
 
 ---
@@ -201,4 +209,3 @@ bun run test:e2e    # E2E Tests (ต้องรัน Docker ก่อน)
 - ข้อมูลร้านอาหาร (Database Seed) ใช้ Mock Data เป็นร้านอาหารในพื้นที่ **บางซื่อ** เป็นหลัก หากค้นหาพื้นที่อื่นอาจไม่พบข้อมูล
 - CORS ปัจจุบันเปิดรับทุก origin (`app.enableCors()`) เพื่อความสะดวกในการ Development
 - Cache ที่หมดอายุจะยังค้างอยู่ใน `SearchCache` จนกว่าจะถูก update ด้วย keyword เดิม (มี method `cleanExpiredCache()` ไว้เรียกลบได้ แต่ยังไม่ได้ต่อกับ Cron Job)
-
