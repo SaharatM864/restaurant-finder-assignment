@@ -10,12 +10,8 @@
           "type": "text/plain"
         },
         "url": {
-          "path": [
-            "restaurants"
-          ],
-          "host": [
-            "{{baseUrl}}"
-          ],
+          "path": ["restaurants"],
+          "host": ["{{baseUrl}}"],
           "query": [
             {
               "disabled": false,
@@ -41,12 +37,8 @@
           "name": "Successful operation",
           "originalRequest": {
             "url": {
-              "path": [
-                "restaurants"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
+              "path": ["restaurants"],
+              "host": ["{{baseUrl}}"],
               "query": [
                 {
                   "key": "keyword",
@@ -81,12 +73,8 @@
           "name": "Bad request",
           "originalRequest": {
             "url": {
-              "path": [
-                "restaurants"
-              ],
-              "host": [
-                "{{baseUrl}}"
-              ],
+              "path": ["restaurants"],
+              "host": ["{{baseUrl}}"],
               "query": [
                 {
                   "key": "keyword",
